@@ -1,5 +1,10 @@
 python-dotenv
 pandas
 numpy
+pymongo
+certifi
 
- 
+##-e .
+
+
+##-e .: Installs your current project in editable mode.
