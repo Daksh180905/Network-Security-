@@ -14,6 +14,10 @@ TEST_FILE_NAME: str = "test.csv"
 
 SCHEMA_FILE_PATH=os.path.join("data_schema","schema.yaml")
 
+
+SAVED_MODEL_DIR =os.path.join("saved_models")
+MODEL_FILE_NAME = "model.pkl"
+
 # Data Ingestion Related Constants
 DATA_INGESTION_COLLECTION_NAME: str = "NetworkData"
 DATA_INGESTION_DATABASE_NAME: str = "DAKSH"
@@ -45,3 +49,11 @@ DATA_TRANSFORMATION_IMPUTER_PARAMS: dict = {
 }
 DATA_TRANSFORMATION_TRAIN_FILE_PATH: str = "train.npy"
 DATA_TRANSFORMATION_TEST_FILE_PATH: str = "test.npy"
+
+##Model trainer related constants-
+MODEL_TRAINER_DIR_NAME: str = "model_trainer"
+MODEL_TRAINER_TRAINED_MODEL_DIR: str = "trained_model"
+MODEL_TRAINER_TRAINED_MODEL_NAME: str = "model.pkl"
+MODEL_TRAINER_EXPECTED_SCORE: float = 0.6
+MODEL_TRAINER_OVER_FIITING_UNDER_FITTING_THRESHOLD: float = 0.05
+TRAINING_BUCKET_NAME = "networksecurity"
