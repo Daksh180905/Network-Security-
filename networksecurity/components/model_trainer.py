@@ -23,7 +23,7 @@ from sklearn.ensemble import (
     GradientBoostingClassifier,
     RandomForestClassifier,
 )
-
+import mlflow
 
 class ModelTrainer:
 
@@ -34,6 +34,24 @@ class ModelTrainer:
 
         except Exception as e:
             raise NetworkSecurityException(e,sys)
+
+    
+    def track_mlflow(self,best_model,classification_metric):
+        with mlflow.start_run():
+            f1_score=classification_metric.f1_score
+            precision_score=classification_metric.precision_score
+            recall_score=classification_metric.recall_score
+
+            mlflow.log_metric("f1 score",f1_score)
+            mlflow.log_metric("Precision score",precision_score)
+            mlflow.log_metric("Recall score",recall_score)
+
+            mlflow.sklearn.log_model(
+                sk_model=best_model,
+                name="model",
+                skops_trusted_types=["sklearn.tree._tree.Tree"]
+            )
+
 
     def train_model(self,X_train,y_train,X_test,y_test):
         models={
@@ -90,10 +108,13 @@ class ModelTrainer:
 
 
         ##function to track the mlflow
+        self.track_mlflow(best_model,classification_train_metric)
 
 
         y_test_pred=best_model.predict(X_test)
         classification_test_metric=get_classification_score(y_true=y_test,y_pred=y_test_pred)
+
+        self.track_mlflow(best_model,classification_test_metric)
         
         preprocessor=load_object(file_path=self.data_transformation_artifact.transformed_object_file_path)
 
