@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#07111f">
+    <title>Prediction Analytics | NetworkSecurity</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="{{ url_for('static', path='/css/style.css') }}">
+</head>
+<body class="analytics-page">
+    <div class="ambient ambient-one" aria-hidden="true"></div>
+    <nav class="navbar navbar-expand-lg navbar-dark site-nav">
+        <div class="container">
+            <a class="navbar-brand brand-lockup" href="/">
+                <span class="brand-mark" aria-hidden="true"><svg viewBox="0 0 32 32" fill="none"><path d="M16 3 27 7v8c0 7.2-4.7 11.6-11 14-6.3-2.4-11-6.8-11-14V7l11-4Z" stroke="currentColor" stroke-width="1.8"/><path d="m11.5 16 3 3 6-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+                <span>Network<span class="brand-accent">Security</span></span>
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#analyticsNav" aria-controls="analyticsNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="analyticsNav">
+                <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-4">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link active" href="/dashboard">Analytics</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/evaluation">Model Evaluation</a></li>
+                    <li class="nav-item"><a class="btn btn-primary-glow btn-sm" href="/#detection">Analyze CSV <span aria-hidden="true">↗</span></a></li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <main class="container analytics-container">
+        <header class="analytics-heading">
+            <span class="eyebrow"><span class="pulse-dot"></span> SECURITY OPERATIONS</span>
+            <h1>Prediction <span class="text-gradient">analytics.</span></h1>
+            <p>Live totals and prediction activity recorded by NetworkSecurity.</p>
+        </header>
+
+        <section class="row g-3 mb-4" aria-label="Prediction statistics">
+            <div class="col-sm-6 col-xl-3"><article class="glass-card metric-card"><span class="metric-icon metric-icon-blue">⌁</span><span class="metric-label">TOTAL URLS ANALYZED</span><strong>{{ "{:,}".format(analytics.total) }}</strong><span class="metric-foot">Across successful prediction batches</span></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="glass-card metric-card"><span class="metric-icon metric-icon-red">!</span><span class="metric-label">PHISHING PREDICTIONS</span><strong>{{ "{:,}".format(analytics.phishing) }}</strong><span class="metric-foot">Flagged by the model</span></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="glass-card metric-card"><span class="metric-icon metric-icon-green">✓</span><span class="metric-label">LEGITIMATE PREDICTIONS</span><strong>{{ "{:,}".format(analytics.legitimate) }}</strong><span class="metric-foot">Classified as legitimate</span></article></div>
+            <div class="col-sm-6 col-xl-3"><article class="glass-card metric-card"><span class="metric-icon metric-icon-cyan">%</span><span class="metric-label">PHISHING DETECTION RATE</span><strong>{{ "%.1f"|format(analytics.phishing_percentage) }}<small>%</small></strong><span class="metric-foot">Phishing share of analyzed URLs</span></article></div>
+        </section>
+
+        {% if analytics.has_data %}
+        <section class="row g-4" aria-label="Prediction charts">
+            <div class="col-lg-5"><article class="glass-card chart-card"><div class="chart-heading"><div><span class="metric-label">PREDICTION MIX</span><h2>Threat distribution</h2></div><span class="result-chip"><span class="status-dot"></span> Live data</span></div><div class="chart-canvas chart-doughnut"><canvas id="predictionMixChart" aria-label="Phishing and legitimate prediction totals"></canvas></div></article></div>
+            <div class="col-lg-7"><article class="glass-card chart-card"><div class="chart-heading"><div><span class="metric-label">CLASS COUNTS</span><h2>Prediction statistics</h2></div></div><div class="chart-canvas"><canvas id="predictionStatsChart" aria-label="Prediction counts by class"></canvas></div></article></div>
+            {% if analytics.history_timestamps %}
+            <div class="col-12"><article class="glass-card chart-card"><div class="chart-heading"><div><span class="metric-label">RECENT ACTIVITY</span><h2>Analyzed records over time</h2></div><span class="metric-foot">Most recent 30 prediction batches</span></div><div class="chart-canvas chart-history"><canvas id="predictionHistoryChart" aria-label="Number of records analyzed in each recent prediction batch"></canvas></div></article></div>
+            {% endif %}
+        </section>
+        {% else %}
+        <section class="glass-card empty-state">
+            <div class="empty-state-icon" aria-hidden="true">⌁</div>
+            <span class="eyebrow">NO ANALYTICS YET</span>
+            <h2>Your first prediction will appear here.</h2>
+            <p>Analyze a CSV to start building prediction statistics and history.</p>
+            <a class="btn btn-primary-glow" href="/#detection">Analyze a CSV <span aria-hidden="true">→</span></a>
+        </section>
+        {% endif %}
+    </main>
+
+    <footer class="site-footer results-footer"><div class="container d-flex flex-column flex-sm-row justify-content-between gap-2"><span>© 2026 NetworkSecurity. Built for a safer web.</span><a class="footer-status" href="/evaluation">View model evaluation →</a></div></footer>
+    <script id="dashboard-data" type="application/json">{{ analytics | tojson }}</script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+    <script src="{{ url_for('static', path='/js/dashboard.js') }}" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
